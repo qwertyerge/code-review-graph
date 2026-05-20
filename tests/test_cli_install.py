@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from code_review_graph.cli import _handle_init
+from code_review_graph.cli import _handle_init, _instruction_files_to_modify
 
 
 def _args(tmp_path: Path, platform: str) -> argparse.Namespace:
@@ -59,6 +59,10 @@ def test_handle_init_codex_skips_claude_skills(monkeypatch, tmp_path, capsys):
     assert called["codex_hooks"] is True
     assert called["git_hook"] is True
     assert "Installed Codex hooks" in out
+
+
+def test_codex_install_preview_includes_agents_md(tmp_path):
+    assert _instruction_files_to_modify(tmp_path, "codex") == ["AGENTS.md (new)"]
 
 
 def test_handle_init_cursor_installs_cursor_hooks(monkeypatch, tmp_path, capsys):
