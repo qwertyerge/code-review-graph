@@ -20,7 +20,11 @@ def _args(tmp_path: Path, platform: str) -> argparse.Namespace:
     )
 
 
-def test_handle_init_codex_skips_claude_skills(monkeypatch, tmp_path, capsys):
+def test_handle_init_codex_installs_codex_skills_not_claude_skills(
+    monkeypatch,
+    tmp_path,
+    capsys,
+):
     monkeypatch.setattr(
         "code_review_graph.incremental.find_repo_root",
         lambda: tmp_path,
@@ -34,7 +38,16 @@ def test_handle_init_codex_skips_claude_skills(monkeypatch, tmp_path, capsys):
         lambda repo_root, target, dry_run=False: ["Codex"],
     )
 
-    called = {"generate_skills": False, "codex_hooks": False, "git_hook": False}
+    called = {
+        "codex_skills": False,
+        "generate_skills": False,
+        "codex_hooks": False,
+        "git_hook": False,
+    }
+
+    def _install_codex_skills(repo_root):
+        called["codex_skills"] = True
+        return repo_root / ".codex" / "skills"
 
     def _generate_skills(repo_root):
         called["generate_skills"] = True
@@ -48,6 +61,10 @@ def test_handle_init_codex_skips_claude_skills(monkeypatch, tmp_path, capsys):
         called["git_hook"] = True
         return repo_root / ".git" / "hooks" / "pre-commit"
 
+    monkeypatch.setattr(
+        "code_review_graph.skills.install_codex_skills",
+        _install_codex_skills,
+    )
     monkeypatch.setattr("code_review_graph.skills.generate_skills", _generate_skills)
     monkeypatch.setattr("code_review_graph.skills.install_codex_hooks", _install_codex_hooks)
     monkeypatch.setattr("code_review_graph.skills.install_git_hook", _install_git_hook)
@@ -55,9 +72,11 @@ def test_handle_init_codex_skips_claude_skills(monkeypatch, tmp_path, capsys):
     _handle_init(_args(tmp_path, "codex"))
     out = capsys.readouterr().out
 
+    assert called["codex_skills"] is True
     assert called["generate_skills"] is False
     assert called["codex_hooks"] is True
     assert called["git_hook"] is True
+    assert "Installed Codex skills" in out
     assert "Installed Codex hooks" in out
 
 

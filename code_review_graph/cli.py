@@ -232,6 +232,7 @@ def _handle_init(args: argparse.Namespace) -> None:
         inject_claude_md,
         inject_platform_instructions,
         install_codex_hooks,
+        install_codex_skills,
         install_cursor_hooks,
         install_gemini_cli_hooks,
         install_gemini_cli_skills,
@@ -242,6 +243,11 @@ def _handle_init(args: argparse.Namespace) -> None:
     )
 
     if not skip_skills:
+        # Codex skills are project-scoped under .codex/skills/.
+        if target in ("codex", "all"):
+            codex_skills_dir = install_codex_skills(repo_root)
+            print(f"Installed Codex skills in {codex_skills_dir}")
+
         # Claude Code skills are only relevant for Claude (or full install).
         if target in ("claude", "all"):
             skills_dir = generate_skills(repo_root)

@@ -22,9 +22,9 @@ code-review-graph install --platform claude-code
 
 ### Supported Platforms
 
-| Platform | Config file |
-|----------|-------------|
-| **Codex** | `~/.codex/config.toml` + `~/.codex/hooks.json` |
+| Platform | Primary files |
+|----------|---------------|
+| **Codex** | `~/.codex/config.toml` + `~/.codex/hooks.json` + `.codex/skills/` + `AGENTS.md` |
 | **Claude Code** | `.mcp.json` + `.claude/settings.json` |
 | **Cursor** | `.cursor/mcp.json` |
 | **Windsurf** | `.windsurf/mcp.json` |

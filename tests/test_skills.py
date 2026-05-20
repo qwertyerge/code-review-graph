@@ -29,6 +29,7 @@ from code_review_graph.skills import (
     inject_claude_md,
     inject_platform_instructions,
     install_codex_hooks,
+    install_codex_skills,
     install_cursor_hooks,
     install_gemini_cli_hooks,
     install_gemini_cli_skills,
@@ -106,6 +107,34 @@ class TestGenerateSkills:
         generate_skills(tmp_path)
         skills_dir = tmp_path / ".claude" / "skills"
         assert len(list(skills_dir.iterdir())) == 4
+
+
+class TestInstallCodexSkills:
+    def test_writes_project_level_codex_skills(self, tmp_path):
+        skills_dir = install_codex_skills(tmp_path)
+        assert skills_dir == tmp_path / ".codex" / "skills"
+        assert skills_dir.is_dir()
+
+    def test_creates_uppercase_skill_files(self, tmp_path):
+        skills_dir = install_codex_skills(tmp_path)
+        subdirs = sorted(f.name for f in skills_dir.iterdir() if f.is_dir())
+        assert subdirs == [
+            "debug-issue",
+            "explore-codebase",
+            "refactor-safely",
+            "review-changes",
+        ]
+        for subdir in skills_dir.iterdir():
+            assert (subdir / "SKILL.md").is_file()
+
+    def test_skill_content_uses_codex_skill_metadata(self, tmp_path):
+        skills_dir = install_codex_skills(tmp_path)
+        content = (skills_dir / "review-changes" / "SKILL.md").read_text()
+        assert content.startswith("---\n")
+        assert "name: review-changes" in content
+        assert "description:" in content
+        assert "detect_changes" in content
+        assert "get_minimal_context" in content
 
 
 class TestGenerateHooksConfig:
